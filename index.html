@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BYD 모델 비교하기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { byd: '#E30613', ink: '#17191B', mist: '#F3F5F6' },
+          fontFamily: { sans: ['Noto Sans KR', 'sans-serif'], display: ['Montserrat', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { color: #17191B; background: #fff; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { scrollbar-width: none; }
+    .compare-grid { grid-template-columns: 180px repeat(var(--count), minmax(220px, 1fr)); }
+    .model-grid { grid-template-columns: repeat(var(--count), minmax(220px, 1fr)); }
+    .car-shadow { filter: drop-shadow(0 18px 15px rgba(17, 24, 39, .13)); }
+    .section-anchor { scroll-margin-top: 230px; }
+    .swatch-ring { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #17191B; }
+    .modal-open { overflow: hidden; }
+    @media (max-width: 767px) {
+      .compare-grid { grid-template-columns: 112px repeat(var(--count), minmax(170px, 1fr)); }
+      .model-grid { grid-template-columns: repeat(var(--count), minmax(170px, 1fr)); }
+      .section-anchor { scroll-margin-top: 210px; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+  <header class="sticky top-0 z-50 bg-[#222425] text-white">
+    <div class="mx-auto flex h-16 max-w-[1920px] items-center justify-between px-5 md:h-[76px] md:px-8 lg:px-16">
+      <a href="https://www.bydauto.kr/index" target="_blank" aria-label="BYD 홈" class="shrink-0">
+        <img src="./assets/byd-compare/logo_white.png" alt="BYD" class="h-auto w-[92px] md:w-[130px]">
+      </a>
+      <nav class="absolute left-1/2 hidden h-full -translate-x-1/2 items-center gap-12 text-[15px] font-semibold lg:flex xl:gap-20">
+        <a href="https://www.bydauto.kr/car/byd-dolphin" target="_blank" class="relative flex h-full items-center after:absolute after:bottom-5 after:left-0 after:h-0.5 after:w-full after:bg-white">모델</a>
+        <a href="https://www.bydauto.kr/purchase/build-my-car" target="_blank" class="flex h-full items-center hover:text-white/70">구매</a>
+        <a href="https://www.bydauto.kr/purchase/find-showroom" target="_blank" class="flex h-full items-center whitespace-nowrap hover:text-white/70">전시장 찾기</a>
+        <a href="https://www.bydauto.kr/service/find-service-center" target="_blank" class="flex h-full items-center hover:text-white/70">서비스</a>
+        <a href="https://www.bydauto.kr/brand/vision" target="_blank" class="flex h-full items-center hover:text-white/70">브랜드</a>
+      </nav>
+      <div class="flex items-center gap-4 md:gap-5">
+        <a href="https://www.bydglobal.com/en/index.html" target="_blank" class="hidden text-xs font-semibold md:inline">Global</a>
+        <span class="hidden h-4 w-px bg-white/25 md:block"></span>
+        <button type="button" class="grid size-9 place-items-center" aria-label="검색"><i data-lucide="search" class="size-5"></i></button>
+        <button type="button" class="grid size-9 place-items-center lg:hidden" aria-label="메뉴"><i data-lucide="menu" class="size-5"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="bg-[#F1F2F2] px-5 pb-12 pt-14 text-center md:pb-16 md:pt-20">
+      <p class="mb-3 text-sm font-semibold uppercase tracking-[.18em] text-byd">Find your BYD</p>
+      <h1 class="text-4xl font-bold tracking-[-.04em] md:text-6xl">모델 비교하기</h1>
+      <p class="mx-auto mt-5 max-w-2xl text-sm leading-6 text-black/60 md:text-base">궁금한 BYD 모델을 한눈에 비교하고<br class="sm:hidden"> 나에게 맞는 선택을 확인해 보세요.</p>
+    </section>
+
+    <section id="modelDock" class="border-b border-black/10 bg-white">
+      <div class="mx-auto max-w-[1440px] px-0 lg:px-10">
+        <div class="overflow-x-auto hide-scrollbar">
+          <div id="modelCards" class="model-grid grid min-w-max md:min-w-full" style="--count:3"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 px-5 py-4 lg:px-0">
+          <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-medium">
+            <input id="diffOnly" type="checkbox" class="size-4 accent-byd">
+            차이점만 보기
+          </label>
+          <button id="openAddModal" type="button" class="inline-flex items-center gap-2 rounded-full border border-black/20 px-4 py-2 text-sm font-semibold hover:border-black">
+            <i data-lucide="plus" class="size-4"></i> 모델 추가·변경
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div id="stickyCompareBar" class="fixed inset-x-0 top-16 z-40 hidden border-b border-black/10 bg-white shadow-[0_10px_30px_rgba(0,0,0,.08)] md:top-[76px]">
+      <div class="mx-auto max-w-[1440px] px-0 lg:px-10">
+        <div class="flex items-stretch">
+          <div class="hidden w-40 shrink-0 items-center border-r border-black/10 px-5 text-sm font-bold lg:flex">선택 모델</div>
+          <div id="stickyModels" class="grid min-w-0 flex-1"></div>
+          <button id="stickyChangeModels" type="button" class="flex w-20 shrink-0 flex-col items-center justify-center gap-1 border-l border-black/10 text-[11px] font-semibold hover:bg-mist md:w-28">
+            <i data-lucide="replace" class="size-4"></i> 모델 변경
+          </button>
+        </div>
+      </div>
+      <nav class="border-t border-black/10">
+        <div class="mx-auto flex max-w-[1440px] gap-7 overflow-x-auto px-5 py-3 text-xs font-semibold hide-scrollbar lg:px-10">
+          <a href="#summary" class="whitespace-nowrap text-byd">핵심 비교</a>
+          <a href="#spec" class="whitespace-nowrap hover:text-byd">제원</a>
+          <a href="#economy" class="whitespace-nowrap hover:text-byd">경제성</a>
+          <a href="#colors" class="whitespace-nowrap hover:text-byd">색상</a>
+        </div>
+      </nav>
+    </div>
+
+    <nav class="border-b border-black/10 bg-white">
+      <div class="mx-auto flex max-w-[1440px] gap-7 overflow-x-auto px-5 py-4 text-sm font-semibold hide-scrollbar lg:px-10">
+        <a href="#summary" class="whitespace-nowrap text-byd">핵심 비교</a>
+        <a href="#spec" class="whitespace-nowrap hover:text-byd">제원</a>
+        <a href="#economy" class="whitespace-nowrap hover:text-byd">경제성</a>
+        <a href="#colors" class="whitespace-nowrap hover:text-byd">색상</a>
+      </div>
+    </nav>
+
+    <section id="summary" class="section-anchor mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <div class="mb-8 flex items-end justify-between gap-4">
+        <div>
+          <p class="mb-2 text-sm font-semibold text-byd">AT A GLANCE</p>
+          <h2 class="text-2xl font-bold tracking-[-.03em] md:text-4xl">핵심 차이부터 빠르게</h2>
+        </div>
+        <p class="hidden text-sm text-black/50 md:block"><span class="font-semibold text-ink">기준 모델</span> 대비 차이를 표시합니다.</p>
+      </div>
+      <div class="overflow-x-auto rounded-2xl border border-black/10 hide-scrollbar">
+        <div id="summaryTable" class="min-w-max md:min-w-full"></div>
+      </div>
+    </section>
+
+    <section id="spec" class="section-anchor bg-mist py-14 lg:py-20">
+      <div class="mx-auto max-w-[1440px] px-5 lg:px-10">
+        <p class="mb-2 text-sm font-semibold text-byd">SPECIFICATIONS</p>
+        <h2 class="mb-8 text-2xl font-bold tracking-[-.03em] md:text-4xl">차량 제원</h2>
+        <div class="overflow-x-auto rounded-2xl border border-black/10 bg-white hide-scrollbar">
+          <div id="specTable" class="min-w-max md:min-w-full"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="economy" class="section-anchor mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <div class="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
+        <div>
+          <p class="mb-2 text-sm font-semibold text-byd">TOTAL COST</p>
+          <h2 class="text-2xl font-bold tracking-[-.03em] md:text-4xl">전기차 전환 비용</h2>
+          <p class="mt-4 max-w-lg text-sm leading-6 text-black/60">현재 타는 내연기관 차량과 비교해 모델별 예상 에너지 비용을 확인해 보세요.</p>
+          <div class="mt-8 space-y-6 rounded-2xl bg-mist p-5 md:p-7">
+            <label class="block">
+              <span class="flex items-center justify-between text-sm font-semibold"><span>연간 주행거리</span><strong id="distanceValue">15,000 km</strong></span>
+              <input id="annualDistance" type="range" min="5000" max="40000" step="1000" value="15000" class="mt-3 w-full accent-byd">
+            </label>
+            <label class="block">
+              <span class="flex items-center justify-between text-sm font-semibold"><span>현재 차량 연비</span><strong id="fuelValue">11.0 km/L</strong></span>
+              <input id="fuelEfficiency" type="range" min="6" max="20" step="0.5" value="11" class="mt-3 w-full accent-byd">
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-xs font-medium text-black/60">휘발유 단가
+                <div class="mt-2 flex items-center rounded-xl border border-black/10 bg-white px-3"><input id="fuelPrice" type="number" value="1700" class="w-full py-3 text-sm font-semibold outline-none"><span class="text-xs">원/L</span></div>
+              </label>
+              <label class="text-xs font-medium text-black/60">충전 단가
+                <div class="mt-2 flex items-center rounded-xl border border-black/10 bg-white px-3"><input id="electricPrice" type="number" value="320" class="w-full py-3 text-sm font-semibold outline-none"><span class="text-xs">원/kWh</span></div>
+              </label>
+            </div>
+          </div>
+          <p class="mt-3 text-xs leading-5 text-black/40">* 본 계산 결과는 입력값에 따른 단순 예상치이며 실제 비용과 다를 수 있습니다.</p>
+        </div>
+        <div>
+          <div class="rounded-2xl bg-ink p-6 text-white md:p-8">
+            <p class="text-sm text-white/60">현재 내연기관 차량의 연간 예상 유류비</p>
+            <strong id="gasCost" class="mt-2 block text-3xl font-bold md:text-4xl">2,318,000원</strong>
+          </div>
+          <div id="economyCards" class="mt-4 grid gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="colors" class="section-anchor mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <p class="mb-2 text-sm font-semibold text-byd">COLORS</p>
+      <h2 class="text-2xl font-bold tracking-[-.03em] md:text-4xl">외장 색상 비교</h2>
+      <p class="mt-3 text-sm text-black/50">색상 칩을 눌러 모델별 대표 외장 색상을 비교해 보세요.</p>
+      <div id="colorCards" class="mt-8 grid gap-4 md:grid-cols-3"></div>
+    </section>
+
+    <section class="bg-ink px-5 py-14 text-white lg:py-20">
+      <div class="mx-auto max-w-[1200px] text-center">
+        <p class="text-sm font-semibold tracking-[.16em] text-white/50">NEXT STEP</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-[-.04em] md:text-5xl">비교했다면, 직접 경험해 보세요.</h2>
+        <p class="mt-4 text-sm text-white/60">가까운 BYD 전시장에서 원하는 모델의 시승과 구매 상담을 신청할 수 있습니다.</p>
+        <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <a href="https://www.bydauto.kr/purchase/user-auth" target="_blank" class="rounded-full bg-byd px-8 py-4 font-semibold text-white">시승 신청</a>
+          <a href="https://www.bydauto.kr/purchase/purchase-consult" target="_blank" class="rounded-full border border-white/30 px-8 py-4 font-semibold text-white hover:bg-white hover:text-ink">구매 상담 신청</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modelModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="absolute inset-0 bg-black/65" data-close-modal></div>
+    <div class="absolute inset-x-0 bottom-0 max-h-[90vh] overflow-y-auto rounded-t-3xl bg-white p-5 md:left-1/2 md:top-1/2 md:bottom-auto md:max-w-4xl md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-3xl md:p-8">
+      <div class="flex items-start justify-between">
+        <div><p class="text-sm font-semibold text-byd">SELECT MODELS</p><h2 id="modalTitle" class="mt-1 text-2xl font-bold">비교할 모델 선택</h2><p class="mt-2 text-sm text-black/50">최대 3개 모델까지 선택할 수 있습니다.</p></div>
+        <button type="button" data-close-modal class="grid size-10 place-items-center rounded-full bg-mist" aria-label="닫기"><i data-lucide="x" class="size-5"></i></button>
+      </div>
+      <div id="modalModels" class="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4"></div>
+      <div class="mt-7 flex items-center justify-between border-t border-black/10 pt-5">
+        <p id="selectedCount" class="text-sm font-semibold">3개 선택</p>
+        <button id="applyModels" type="button" class="rounded-full bg-ink px-7 py-3 text-sm font-semibold text-white">비교 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 z-[60] hidden -translate-x-1/2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-xl"></div>
+
+  <script>
+    const models = {
+      dolphin: {
+        name: 'DOLPHIN', trim: 'DOLPHIN Active', type: '소형 해치백', price: 2920, range: 354, efficiency: 5.1, battery: 60.48,
+        power: 150, torque: 310, drive: 'FWD', length: 4290, width: 1770, height: 1570, wheelbase: 2700, weight: 1660, topSpeed: 160,
+        image: './assets/byd-compare/header_gnb_dolphin.png', link: 'https://www.bydauto.kr/car/byd-dolphin', estimate: '도심 효율 중심',
+        colors: [{name:'아틀란티스 그레이',hex:'#8E9192'}, {name:'오로라 화이트',hex:'#F4F4F0'}, {name:'코랄 핑크',hex:'#CFA9A1'}]
+      },
+      atto3: {
+        name: 'ATTO 3', trim: 'ATTO 3 Plus', type: 'C-SUV', price: 3350, range: 321, efficiency: 4.7, battery: 60.48,
+        power: 150, torque: 310, drive: 'FWD', length: 4455, width: 1875, height: 1615, wheelbase: 2720, weight: 1750, topSpeed: 160,
+        image: './assets/byd-compare/header_gnb_atto3.png', link: 'https://www.bydauto.kr/car/byd-atto3', estimate: '균형 잡힌 활용성',
+        colors: [{name:'코스모스 블랙',hex:'#222526'}, {name:'보울더 그레이',hex:'#7F8384'}, {name:'스키 화이트',hex:'#F5F5F2'}]
+      },
+      seal: {
+        name: 'SEAL', trim: 'SEAL Plus', type: '스포츠 세단', price: 4190, range: 449, efficiency: 4.7, battery: 82.56,
+        power: 230, torque: 360, drive: 'RWD', length: 4800, width: 1875, height: 1460, wheelbase: 2920, weight: 2085, topSpeed: 180,
+        image: './assets/byd-compare/header_gnb_seal.png', link: 'https://www.bydauto.kr/car/byd-seal', estimate: '긴 주행거리와 성능',
+        colors: [{name:'아틀란티스 그레이',hex:'#767A7D'}, {name:'오로라 화이트',hex:'#F6F6F2'}]
+      },
+      sealion7: {
+        name: 'SEALION 7', trim: 'SEALION 7 Plus', type: '중형 SUV', price: 4690, range: 398, efficiency: 4.3, battery: 82.56,
+        power: 230, torque: 380, drive: 'RWD', length: 4830, width: 1925, height: 1620, wheelbase: 2930, weight: 2225, topSpeed: 215,
+        image: './assets/byd-compare/header_gnb_sealion7.png', link: 'https://www.bydauto.kr/car/byd-sealion7', estimate: '공간과 퍼포먼스',
+        colors: [{name:'샤크 그레이',hex:'#565A5D'}, {name:'오로라 화이트',hex:'#F5F5F1'}, {name:'코스모스 블랙',hex:'#202324'}]
+      }
+    };
+
+    let selected = ['atto3', 'seal', 'sealion7'];
+    let draftSelected = [...selected];
+    let baseline = 'atto3';
+    const selectedColors = {};
+    const won = n => `${n.toLocaleString('ko-KR')}만원`;
+    const comma = n => Number(n).toLocaleString('ko-KR');
+    const delta = (value, base, unit = '') => {
+      const d = +(value - base).toFixed(2);
+      if (!d) return '<span class="text-xs text-black/35">기준</span>';
+      return `<span class="mt-1 block text-xs font-semibold ${d > 0 ? 'text-byd' : 'text-blue-600'}">${d > 0 ? '+' : ''}${comma(d)}${unit}</span>`;
+    };
+
+    function renderModelCards() {
+      const wrap = document.getElementById('modelCards');
+      wrap.style.setProperty('--count', selected.length);
+      wrap.innerHTML = selected.map(id => {
+        const m = models[id];
+        return `<article class="relative border-r border-black/10 px-5 pb-7 pt-6 text-center md:px-7">
+          <label class="absolute left-4 top-4 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold">
+            <input type="radio" name="baseline" value="${id}" ${baseline === id ? 'checked' : ''} class="accent-byd"> 기준
+          </label>
+          <button type="button" class="absolute right-4 top-4 grid size-8 place-items-center rounded-full bg-mist" onclick="removeModel('${id}')" aria-label="${m.name} 제외"><i data-lucide="x" class="size-4"></i></button>
+          <div class="mx-auto mt-5 grid h-32 max-w-[260px] place-items-center"><img src="${m.image}" alt="BYD ${m.name}" class="car-shadow w-full"></div>
+          <p class="mt-1 text-xs font-semibold text-byd">${m.type}</p>
+          <h3 class="font-display mt-1 text-xl font-bold">${m.name}</h3>
+          <p class="mt-2 text-xs text-black/50">${m.trim}</p>
+          <strong class="mt-3 block text-lg">${won(m.price)}부터</strong>
+          <a href="${m.link}" target="_blank" class="mt-4 inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-4">모델 자세히 보기 <i data-lucide="arrow-up-right" class="size-3.5"></i></a>
+        </article>`;
+      }).join('');
+      document.querySelectorAll('input[name="baseline"]').forEach(el => el.addEventListener('change', e => { baseline = e.target.value; renderAll(); }));
+    }
+
+    function renderStickyModels() {
+      const wrap = document.getElementById('stickyModels');
+      wrap.style.gridTemplateColumns = `repeat(${selected.length}, minmax(0, 1fr))`;
+      wrap.innerHTML = selected.map(id => {
+        const m = models[id];
+        return `<div class="flex min-w-0 items-center gap-2 border-r border-black/10 px-2 py-2.5 md:gap-3 md:px-4">
+          <img src="${m.image}" alt="" class="hidden w-20 shrink-0 sm:block md:w-24">
+          <div class="min-w-0">
+            <p class="font-display truncate text-xs font-bold md:text-sm">${m.name}</p>
+            <p class="mt-1 truncate text-[10px] text-black/45 md:text-xs">${m.trim}</p>
+            <p class="mt-1 truncate text-[10px] font-semibold md:text-xs">${won(m.price)}부터</p>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    const summaryRows = [
+      ['시작 가격', 'price', v => won(v), '만원'],
+      ['1회 충전 주행거리', 'range', v => `${comma(v)} km`, ' km'],
+      ['복합 전비', 'efficiency', v => `${v} km/kWh`, ''],
+      ['최고 출력', 'power', v => `${comma(v)} kW`, ' kW'],
+      ['추천 포인트', 'estimate', v => v, '']
+    ];
+    const specRows = [
+      ['배터리 용량', 'battery', 'kWh'], ['구동방식', 'drive', ''], ['최대 토크', 'torque', 'Nm'], ['최고속도', 'topSpeed', 'km/h'],
+      ['전장', 'length', 'mm'], ['전폭', 'width', 'mm'], ['전고', 'height', 'mm'], ['축거', 'wheelbase', 'mm'], ['공차중량', 'weight', 'kg']
+    ];
+
+    function renderSummary() {
+      const base = models[baseline];
+      const diffOnly = document.getElementById('diffOnly').checked;
+      const rows = summaryRows.filter(([,key]) => !diffOnly || new Set(selected.map(id => models[id][key])).size > 1);
+      document.getElementById('summaryTable').innerHTML = `<div class="compare-grid grid text-sm" style="--count:${selected.length}">
+        <div class="bg-mist p-4 font-semibold text-black/50">비교 항목</div>${selected.map(id => `<div class="bg-mist p-4 text-center font-semibold">${models[id].name}${baseline === id ? '<span class="ml-2 rounded-full bg-ink px-2 py-1 text-[10px] text-white">기준</span>' : ''}</div>`).join('')}
+        ${rows.map(([label,key,format,unit]) => `<div class="border-t border-black/10 p-4 font-semibold text-black/55">${label}</div>${selected.map(id => { const v=models[id][key]; return `<div class="border-l border-t border-black/10 p-4 text-center"><strong>${format(v)}</strong>${typeof v === 'number' ? delta(v, base[key], unit) : ''}</div>`; }).join('')}`).join('')}
+      </div>`;
+    }
+
+    function renderSpec() {
+      const base = models[baseline];
+      const diffOnly = document.getElementById('diffOnly').checked;
+      const rows = specRows.filter(([,key]) => !diffOnly || new Set(selected.map(id => models[id][key])).size > 1);
+      document.getElementById('specTable').innerHTML = `<div class="compare-grid grid text-sm" style="--count:${selected.length}">
+        <div class="p-4 font-semibold text-black/50">제원 항목</div>${selected.map(id => `<div class="border-l border-black/10 p-4 text-center font-semibold">${models[id].name}</div>`).join('')}
+        ${rows.map(([label,key,unit]) => `<div class="border-t border-black/10 p-4 font-semibold text-black/55">${label}</div>${selected.map(id => { const v=models[id][key]; return `<div class="border-l border-t border-black/10 p-4 text-center"><strong>${typeof v === 'number' ? comma(v) : v}${unit ? ` ${unit}` : ''}</strong>${typeof v === 'number' ? delta(v, base[key], unit ? ` ${unit}` : '') : ''}</div>`; }).join('')}`).join('')}
+      </div>`;
+    }
+
+    function updateEconomy() {
+      const distance = +document.getElementById('annualDistance').value;
+      const fuelEff = +document.getElementById('fuelEfficiency').value;
+      const fuelPrice = +document.getElementById('fuelPrice').value || 0;
+      const electricPrice = +document.getElementById('electricPrice').value || 0;
+      const gasCost = distance / fuelEff * fuelPrice;
+      document.getElementById('distanceValue').textContent = `${comma(distance)} km`;
+      document.getElementById('fuelValue').textContent = `${fuelEff.toFixed(1)} km/L`;
+      document.getElementById('gasCost').textContent = `${Math.round(gasCost / 1000).toLocaleString('ko-KR')}천원`;
+      document.getElementById('economyCards').innerHTML = selected.map(id => {
+        const m = models[id], evCost = distance / m.efficiency * electricPrice, saving = gasCost - evCost;
+        const pct = Math.max(0, Math.min(100, saving / gasCost * 100));
+        return `<article class="rounded-2xl border border-black/10 p-5 md:p-6">
+          <div class="flex items-start justify-between gap-4"><div><p class="font-display font-bold">${m.name}</p><p class="mt-1 text-xs text-black/45">연간 예상 충전비</p></div><strong class="text-xl">${Math.round(evCost / 1000).toLocaleString('ko-KR')}천원</strong></div>
+          <div class="mt-5 h-2 overflow-hidden rounded-full bg-mist"><div class="h-full rounded-full bg-byd" style="width:${pct}%"></div></div>
+          <div class="mt-3 flex items-center justify-between text-xs"><span class="text-black/50">현재 차량 대비</span><strong class="text-byd">연 ${Math.max(0, Math.round(saving / 10000)).toLocaleString('ko-KR')}만원 절감 예상</strong></div>
+        </article>`;
+      }).join('');
+    }
+
+    function renderColors() {
+      document.getElementById('colorCards').innerHTML = selected.map(id => {
+        const m=models[id], current=selectedColors[id] ?? 0, color=m.colors[current];
+        return `<article class="overflow-hidden rounded-2xl border border-black/10">
+          <div class="grid h-56 place-items-center transition-colors" style="background:linear-gradient(145deg, ${color.hex}22, #F5F6F6 62%)"><img src="${m.image}" alt="${m.name} ${color.name}" class="car-shadow w-[88%] max-w-[330px]"></div>
+          <div class="p-5"><div class="flex items-center justify-between"><h3 class="font-display font-bold">${m.name}</h3><span class="text-xs text-black/50">${color.name}</span></div>
+            <div class="mt-5 flex gap-3">${m.colors.map((c,i) => `<button type="button" onclick="setColor('${id}',${i})" class="size-7 rounded-full border border-black/15 ${i===current?'swatch-ring':''}" style="background:${c.hex}" aria-label="${c.name}"></button>`).join('')}</div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function renderModal() {
+      document.getElementById('modalModels').innerHTML = Object.entries(models).map(([id,m]) => {
+        const active=draftSelected.includes(id);
+        return `<button type="button" onclick="toggleDraft('${id}')" class="relative rounded-2xl border p-3 text-left transition ${active?'border-ink bg-mist':'border-black/10 hover:border-black/30'}">
+          <span class="absolute right-3 top-3 grid size-6 place-items-center rounded-full ${active?'bg-ink text-white':'border border-black/15 bg-white'}">${active?'<i data-lucide="check" class="size-3.5"></i>':''}</span>
+          <img src="${m.image}" alt="${m.name}" class="mt-4 w-full"><strong class="font-display block">${m.name}</strong><span class="mt-1 block text-xs text-black/50">${m.type}</span>
+        </button>`;
+      }).join('');
+      document.getElementById('selectedCount').textContent = `${draftSelected.length}개 선택`;
+      document.getElementById('applyModels').disabled = draftSelected.length < 2;
+      document.getElementById('applyModels').classList.toggle('opacity-40', draftSelected.length < 2);
+      lucide.createIcons();
+    }
+
+    function toggleDraft(id) {
+      if (draftSelected.includes(id)) draftSelected = draftSelected.filter(x => x !== id);
+      else if (draftSelected.length < 3) draftSelected.push(id);
+      else return showToast('최대 3개 모델까지 비교할 수 있어요.');
+      renderModal();
+    }
+    function removeModel(id) {
+      if (selected.length <= 2) return showToast('비교 모델은 최소 2개가 필요해요.');
+      selected = selected.filter(x => x !== id);
+      if (baseline === id) baseline = selected[0];
+      renderAll();
+    }
+    function setColor(id,index) { selectedColors[id]=index; renderColors(); }
+    function showToast(message) {
+      const toast=document.getElementById('toast'); toast.textContent=message; toast.classList.remove('hidden');
+      clearTimeout(window.toastTimer); window.toastTimer=setTimeout(()=>toast.classList.add('hidden'),2400);
+    }
+    function openModal() { draftSelected=[...selected]; renderModal(); document.getElementById('modelModal').classList.remove('hidden'); document.body.classList.add('modal-open'); }
+    function closeModal() { document.getElementById('modelModal').classList.add('hidden'); document.body.classList.remove('modal-open'); }
+    function renderAll() { renderModelCards(); renderStickyModels(); renderSummary(); renderSpec(); updateEconomy(); renderColors(); lucide.createIcons(); }
+
+    document.getElementById('openAddModal').addEventListener('click', openModal);
+    document.getElementById('stickyChangeModels').addEventListener('click', openModal);
+    document.querySelectorAll('[data-close-modal]').forEach(el => el.addEventListener('click', closeModal));
+    document.getElementById('applyModels').addEventListener('click', () => {
+      if (draftSelected.length < 2) return;
+      selected=[...draftSelected]; if (!selected.includes(baseline)) baseline=selected[0]; closeModal(); renderAll(); showToast('비교 모델을 변경했어요.');
+    });
+    document.getElementById('diffOnly').addEventListener('change', () => { renderSummary(); renderSpec(); });
+    ['annualDistance','fuelEfficiency','fuelPrice','electricPrice'].forEach(id => document.getElementById(id).addEventListener('input', updateEconomy));
+    const stickyCompareBar = document.getElementById('stickyCompareBar');
+    const modelDock = document.getElementById('modelDock');
+    const toggleStickyCompare = () => {
+      const gnbHeight = window.innerWidth >= 768 ? 76 : 64;
+      stickyCompareBar.classList.toggle('hidden', modelDock.getBoundingClientRect().bottom > gnbHeight);
+    };
+    window.addEventListener('scroll', toggleStickyCompare, { passive: true });
+    window.addEventListener('resize', toggleStickyCompare);
+    document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+    renderAll();
+    toggleStickyCompare();
+  </script>
+</body>
+</html>
